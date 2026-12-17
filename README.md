@@ -1,3 +1,12 @@
+# Petakan Studio Project
+
+> **Fork notice** — This repository is a fork of [mattermost-community/focalboard](https://github.com/mattermost-community/focalboard),
+> renamed **Petakan Studio Project** for self-hosted studio use. Upstream is unmaintained; all credit and licensing
+> belong to Mattermost, Inc. and the Focalboard contributors (see [LICENSE.txt](LICENSE.txt) and [NOTICE.txt](NOTICE.txt)).
+> The `upstream` remote points at the original repo for syncing.
+
+---
+
 > [!WARNING]
 > This repository is currently not maintained. If you're interested in becoming a maintainer please [let us know here](https://github.com/mattermost-community/focalboard/issues/5038).
 >
