@@ -1,11 +1,36 @@
 # Petakan Studio Project
 
-> **Fork notice** — This repository is a fork of [mattermost-community/focalboard](https://github.com/mattermost-community/focalboard),
-> renamed **Petakan Studio Project** for self-hosted studio use. Upstream is unmaintained; all credit and licensing
-> belong to Mattermost, Inc. and the Focalboard contributors (see [LICENSE.txt](LICENSE.txt) and [NOTICE.txt](NOTICE.txt)).
-> The `upstream` remote points at the original repo for syncing.
+Self-hosted project management tuned for a **social media agency** — client pipeline, content calendar,
+retainer deliverables, production flow, campaign performance, team capacity, and quarterly OKRs.
 
----
+Shipped as a fork of [mattermost-community/focalboard](https://github.com/mattermost-community/focalboard).
+Upstream is unmaintained; all credit and licensing belong to Mattermost, Inc. and the Focalboard
+contributors (see [LICENSE.txt](LICENSE.txt) and [NOTICE.txt](NOTICE.txt)). The `upstream` remote points
+at the original repo for syncing.
+
+## Agency board templates
+
+These replace the stock Focalboard templates; they ship inside `server/assets/templates.boardarchive`
+and appear as templates on first run.
+
+| Board | What it holds |
+|---|---|
+| Client Pipeline | Prospect → discovery → proposal → retainer, with retainer value, service line, account health |
+| Content Calendar | One card per asset: status, client, format, content pillar, publish date, caption approval |
+| Client Retainer & Deliverables | Monthly contract vs. realisation: deliverable, period, client feedback, invoice + payment |
+| Production Tracker | Brief → script → shoot → edit → QC → delivered, with shoot date and blockers |
+| Campaign & Performance | One row per campaign per channel: budget, spend, reach, ER, leads, report due |
+| Team & Capacity | Who does what, weekly load, availability, skills |
+| Agency OKRs | Quarterly objectives and key results with progress |
+| Welcome to Petakan Studio | Short onboarding for new team members |
+
+Regenerate the archive after editing the generator:
+
+```bash
+python3 tools/gen-agency-templates.py    # rewrites server/assets/templates.boardarchive
+```
+
+## Upstream Focalboard notes
 
 > [!WARNING]
 > This repository is currently not maintained. If you're interested in becoming a maintainer please [let us know here](https://github.com/mattermost-community/focalboard/issues/5038).
