@@ -62,10 +62,12 @@ def build_board(title, description, icon, props, cards, views):
         card_ids.append(cid)
         values = {}
         for pname, oval in cprops.items():
-            if not oval:
+            if oval in ("", None):
                 continue
             p = next(p for p in props if p["name"] == pname)
             if not p["options"]:
+                # date / number / text property: store the raw value
+                values[p["id"]] = oval
                 continue
             opt = next((o for o in p["options"] if o["value"] == oval), None)
             if opt is None:
@@ -100,7 +102,8 @@ def build_board(title, description, icon, props, cards, views):
             "viewType": vtype,
             "visibleOptionIds": [o["id"] for p in props if p["name"] == group_by
                                  for o in p["options"]] if group_by else [],
-            "visiblePropertyIds": visible_ids,
+            # gallery + calendar only render titles when __title is in visiblePropertyIds
+            "visiblePropertyIds": visible_ids + (["__title"] if vtype in ("gallery", "calendar") else []),
         }
         lines.append({"type": "block", "data": {
             "id": nid(), "parentId": bid, "createdBy": USERS[0], "modifiedBy": USERS[0],
@@ -131,17 +134,20 @@ BOARDS.append(build_board(
     [p_status, p_service, p_owner, p_primary, p_value, p_platform, p_close, p_health],
     [("Contoh: Kopi Kenangan Senja", "\u2615",
       {"Deal Stage": "Discovery Call", "Service Line": "Social Media Management",
-       "Monthly Retainer (IDR)": "", "Main Platforms": "Instagram", "Target Start": "",
-       "Account Health": "\U0001F7E2 Healthy"}, False),
+       "Monthly Retainer (IDR)": 15000000, "Main Platforms": "Instagram",
+       "Target Start": 1796256000000, "Account Health": "\U0001F7E2 Healthy"}, False),
      ("Contoh: Skincare Lokal", "\U0001F9F4",
       {"Deal Stage": "Proposal Sent", "Service Line": "Content Production",
-       "Main Platforms": "TikTok", "Account Health": "\U0001F7E1 At Risk"}, False),
+       "Monthly Retainer (IDR)": 8500000, "Main Platforms": "TikTok",
+       "Target Start": 1797552000000, "Account Health": "\U0001F7E1 At Risk"}, False),
      ("Contoh: F&B Chain", "\U0001F35C",
       {"Deal Stage": "Retainer Active \u2705", "Service Line": "KOL & Influencer",
-       "Main Platforms": "Multi-platform", "Account Health": "\U0001F7E2 Healthy"}, False),
+       "Monthly Retainer (IDR)": 32000000, "Main Platforms": "Multi-platform",
+       "Target Start": 1794873600000, "Account Health": "\U0001F7E2 Healthy"}, False),
      ("Contoh: Fintech App", "\U0001F4B3",
       {"Deal Stage": "Lead \U0001F331", "Service Line": "Paid Ads / Performance",
-       "Main Platforms": "TikTok", "Account Health": "\U0001F7E2 Healthy"}, False)],
+       "Monthly Retainer (IDR)": 12000000, "Main Platforms": "TikTok",
+       "Account Health": "\U0001F7E2 Healthy"}, False)],
     [("Pipeline (Board)", "board", "Deal Stage", ["Deal Stage", "Service Line", "Monthly Retainer (IDR)"]),
      ("By Service Line", "board", "Service Line", ["Deal Stage", "Monthly Retainer (IDR)"]),
      ("Semua Klien (Table)", "table", "", ["Deal Stage", "Service Line", "Account Manager",
@@ -167,13 +173,16 @@ BOARDS.append(build_board(
     [c_status, c_client, c_format, c_pillar, c_owner, c_date, c_caption, c_link],
     [("Contoh: Reels Launching Produk", "\U0001F3AC",
       {"Status": "Editing", "Client": "Skincare Lokal", "Format": "Reels",
-       "Content Pillar": "Promosi / Sales", "Caption Status": "Draft"}, False),
+       "Content Pillar": "Promosi / Sales", "Publish Date": 1797552000000,
+       "Caption Status": "Draft"}, False),
      ("Contoh: Carousel Tips Mingguan", "\U0001F4F1",
       {"Status": "Ideation \U0001F4A1", "Client": "Kopi Kenangan Senja", "Format": "Carousel",
-       "Content Pillar": "Edukasi", "Caption Status": "Belum"}, False),
+       "Content Pillar": "Edukasi", "Publish Date": 1797811200000,
+       "Caption Status": "Belum"}, False),
      ("Contoh: TikTok Trend-jack", "\U0001F3B5",
       {"Status": "Scheduled", "Client": "Fintech App", "Format": "TikTok Video",
-       "Content Pillar": "Trend-jacking", "Caption Status": "Approved"}, False)],
+       "Content Pillar": "Trend-jacking", "Publish Date": 1798064000000,
+       "Caption Status": "Approved"}, False)],
     [("Kalender Tayang", "calendar", "", ["Status", "Client", "Format", "Content Pillar"]),
      ("Produksi (Board)", "board", "Status", ["Client", "Format", "PIC", "Publish Date"]),
      ("Per Klien", "board", "Client", ["Status", "Format", "Publish Date"]),
@@ -223,10 +232,12 @@ BOARDS.append(build_board(
     [pr_status, pr_type, pr_client, pr_pic, pr_shot, pr_due, pr_risk],
     [("Contoh: Batch Reels Q1", "\U0001F3AC",
       {"Production Stage": "Shooting", "Jenis Produksi": "Reels Batch",
-       "Client": "Skincare Lokal", "Blockers": "Tidak ada"}, False),
+       "Client": "Skincare Lokal", "Shoot Date": 1797552000000,
+       "Delivery Deadline": 1798064000000, "Blockers": "Tidak ada"}, False),
      ("Contoh: Photo Shoot Menu Baru", "\U0001F4F8",
       {"Production Stage": "Script Ready", "Jenis Produksi": "Photo Shoot",
-       "Client": "F&B Chain", "Blockers": "Lokasi belum fix"}, False)],
+       "Client": "F&B Chain", "Shoot Date": 1797811200000,
+       "Delivery Deadline": 1798329600000, "Blockers": "Lokasi belum fix"}, False)],
     [("Kanban Produksi", "board", "Production Stage", ["Client", "Jenis Produksi", "Shoot Date", "Blockers"]),
      ("Jadwal Shooting", "calendar", "", ["Client", "Jenis Produksi", "Production Stage"]),
      ("Deadline (Table)", "table", "", ["Client", "Production Stage", "Delivery Deadline", "Blockers"])]))
@@ -249,10 +260,14 @@ BOARDS.append(build_board(
     [k_campaign, k_client, k_channel, k_status, k_budget, k_spend, k_reach, k_er, k_lead, k_report],
     [("Contoh: Ramadan Sale - Skincare", "\U0001F319",
       {"Campaign": "Ramadan Sale", "Client": "Skincare Lokal", "Channel": "TikTok",
-       "Status": "Live \U0001F525", "Spend (IDR)": "", "Engagement Rate (%)": ""}, False),
+       "Status": "Live \U0001F525", "Budget (IDR)": 45000000, "Spend (IDR)": 28750000,
+       "Reach": 412000, "Engagement Rate (%)": 6.4, "Leads / Conversions": 318,
+       "Report Due": 1798329600000}, False),
      ("Contoh: Launching - F&B Chain", "\U0001F680",
       {"Campaign": "Launching Produk", "Client": "F&B Chain", "Channel": "Instagram",
-       "Status": "Completed"}, False)],
+       "Status": "Completed", "Budget (IDR)": 60000000, "Spend (IDR)": 58200000,
+       "Reach": 883000, "Engagement Rate (%)": 8.1, "Leads / Conversions": 742,
+       "Report Due": 1797552000000}, False)],
     [("Status Kampanye", "board", "Status", ["Client", "Channel", "Budget (IDR)", "Spend (IDR)"]),
      ("Per Channel", "board", "Channel", ["Client", "Status", "Reach", "Engagement Rate (%)"]),
      ("Performa (Table)", "table", "", ["Client", "Campaign", "Channel", "Reach",
